@@ -7,15 +7,20 @@
 <meta name="description" content="Podarite si leto poslovnega in osebnega napredka z AI Akademijo, Microsoft Akademijo in tečaji MojeZnanje.si. 30 % popusta na letne pakete in prvih 15 dni brezplačno.">
 <link rel="stylesheet" href="style.css">
 <style>
-#offer-clock{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px 20px;background:#12392e;color:white;padding:10px 12px;text-align:center;font-size:.95rem;line-height:1.45}
-#offer-clock b,#offer-clock output{color:#ffb56e;font-weight:750}
-#offer-clock output{font-variant-numeric:tabular-nums;white-space:nowrap}
+#offer-clock{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px 24px;background:#12392e;color:white;padding:7px 8px;text-align:center;font-size:.95rem;line-height:1.3}
+#offer-clock b{color:#ffb56e;font-weight:750}
+#offer-clock output{display:flex;align-items:center;gap:5px;font-size:.85rem}
+#offer-clock output span:first-child{margin-right:5px}
+#offer-clock output span+span{background:#ffffff12;border-radius:6px;padding:3px 0;width:63px;font-size:11px;font-weight:600}
+#offer-clock output b{display:block;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
+@media(max-width:740px){#offer-clock{font-size:clamp(11px,3.35vw,14px);padding:5px 3px}#offer-clock output{font-size:12px;gap:3px}#offer-clock output span+span{width:53px;font-size:10px}#offer-clock output b{font-size:17px}}
 .offer-limit{display:block;font-size:.92rem;font-weight:650;margin-top:.65rem}
 </style>
 </head>
 <body>
-<div id="offer-clock"><span>Božična ponudba <b>−30 %</b> na letna paketa do <time datetime="2026-12-31" style="white-space:nowrap">31. 12. 2026</time></span><output role="timer" aria-live="off"></output></div>
-<header class="site-header"><div class="wrap bar">
+<header class="site-header">
+<div id="offer-clock"><span>Božična ponudba <b>−30 %</b> na letna paketa do <time datetime="2026-12-31" style="white-space:nowrap">31. 12. 2026</time></span><output role="timer" aria-live="off"><span>Do izteka</span><span><b>–</b>Dnevi</span><span><b>–</b>Ure</span><span><b>–</b>Minute</span><span><b>–</b>Sekunde</span></output></div>
+<div class="wrap bar">
 <img class="logo" src="logo.webp" alt="MojeZnanje.si" width="146" height="48">
 <nav aria-label="Vsebina strani"><a href="#vsebina">Kaj vključuje paket</a><a class="button nav-cta" href="https://www.mojeznanje.si/select_subscription" target="_blank" rel="noopener">Izkoristite letni popust</a></nav>
 </div></header>
@@ -138,6 +143,11 @@
 (() => {
  const end = Date.parse('2027-01-01T00:00:00+01:00');
  const bar = document.getElementById('offer-clock');
+ const header=bar.parentElement;
+ const adjust=()=>document.documentElement.style.scrollPaddingTop=(header.offsetHeight+12)+'px';
+ adjust();
+ if(window.ResizeObserver)new ResizeObserver(adjust).observe(header);
+ const fields=bar.querySelectorAll('output b');
  function tick(){
   const seconds = Math.ceil((end-Date.now())/1000);
   if(seconds<=0){
@@ -145,9 +155,14 @@
    document.querySelectorAll('.offer-limit').forEach(el=>el.textContent='Božična ponudba se je iztekla.');
    return;
   }
-  const days=Math.floor(seconds/86400);
-  const clock=[Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
-  bar.querySelector('output').textContent='Do izteka: '+(days?days+(days===1?' dan · ':' dni · '):'')+clock;
+  [Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60].forEach((value,i)=>{
+   const label=String(value).padStart(i?2:1,'0');
+   if(fields[i].textContent!==label){
+    fields[i].textContent=label;
+    const units=[['dni','dan','dneva','dni','dni'],['ur','ura','uri','ure','ure'],['minut','minuta','minuti','minute','minute'],['sekund','sekunda','sekundi','sekunde','sekunde']];
+    fields[i].nextSibling.nodeValue=units[i][value%100]||units[i][0];
+   }
+  });
   setTimeout(tick,1000);
  }
  tick();
